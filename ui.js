@@ -99,7 +99,6 @@ export const fields = {
   freeEntry: 'Gratiseingang',
   start: 'Start',
 }
-export const hotelAt = [4, 1, 3, 5, 6, 2, 0, 7]
 export const pips = (n) =>
   `<span aria-label="Wurf ${n}" class="pips">${[1, 2, 3, 4, 5, 6, 7, 8, 9]
     .map(

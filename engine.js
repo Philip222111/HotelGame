@@ -112,7 +112,7 @@ export function createGame(names) {
     properties: hotels.map(() => ({ owner: null, level: 0, changedAt: 0 })),
     entries: board.map(() => null), boughtEntries: [],
     log: [names[0].trim() + ' beginnt die Partie.'],
-    move: null, nights: null, permit: null, debt: null, auction: null,
+    move: null, nights: null, permit: null, debt: null, auction: null, rivalAtLanding: null,
     winner: null, ranking: [], startedAt: Date.now(), endedAt: null,
   }
 }
@@ -212,14 +212,18 @@ function nextTurn(s, extra = false) {
   }
   s.turn++
   s.phase = 'roll'
-  s.move = s.nights = s.permit = null
+  s.move = s.nights = s.permit = s.rivalAtLanding = null
   s.boughtEntries = []
   if (extra) note(s, active(s).name + ' nutzt den Extrazug.')
 }
 
-function finishField(s) {
+function atRivalEntrance(s) {
   const hotel = s.entries[active(s).pos]
-  s.phase = hotel !== null && s.properties[hotel].owner !== s.current ? 'stay' : 'end'
+  return hotel !== null && s.properties[hotel].owner !== s.current
+}
+
+function finishField(s) {
+  s.phase = (s.rivalAtLanding ?? atRivalEntrance(s)) ? 'stay' : 'end'
 }
 
 function land(s) {
@@ -257,6 +261,8 @@ function move(s, rng) {
     }
     if (line === 'yellow') yellow = true
   } while (steps < s.move || s.players.some(p => p !== player && !p.out && p.pos === player.pos))
+  // An auction during the field action can change who owns this entrance.
+  s.rivalAtLanding = atRivalEntrance(s)
   if (steps > s.move) note(s, player.name + ' überspringt besetzte Felder.')
   if (yellow) {
     s.phase = 'yellow'
@@ -397,6 +403,8 @@ function advanceAuction(s) {
     a.bidder = next
     return
   }
+  // Older saves may already be in an auction without a landing snapshot.
+  s.rivalAtLanding ??= atRivalEntrance(s)
   const p = s.properties[a.hotel]
   const name = hotels[a.hotel].name
   if (a.leader === null) {

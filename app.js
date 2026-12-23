@@ -1,6 +1,7 @@
 import { createGame, hotels, board, rate, actions, act, wealth } from './engine.js'
 import { icon, img, esc, number, money, btn, colors, colorNames, pawn, coin, fields, pips } from './ui.js'
-import { mapHTML, coords } from './map.js'
+import { inspect } from './models.js'
+import { renderMap, coords } from './map.js'
 import { rules, descriptions } from './rules.js'
 
 // All art is bundled. Reuse one short URL per asset when redrawing the board.
@@ -247,7 +248,7 @@ function render() {
   options = actions(s)
   if (!group('entry').includes(selected)) selected = group('entry')[0]
   header()
-  $('#map').innerHTML = mapHTML(s, options, selected)
+  renderMap(s, options, selected)
   $('aside').innerHTML =
     players() +
     turn() +
@@ -292,7 +293,7 @@ function deed(id) {
   modal(
     'Besitzurkunde',
     `
-    <div class="hero">${img(id)}<div><h2>${h.name}</h2><b>${subtitle}</b>
+    <div class="hero"><div class="model-view">${img(id)}</div><div><h2>${h.name}</h2><b>${subtitle}</b>
     <small>${icon('MapPin', 14)} ${h.location}</small></div></div>
     <p>${text}</p>
     <div class="owner">${owner === null ? icon('Landmark', 17) + ' Bank' : pawn(s.players[owner].color) + nameOf(owner)}
@@ -313,6 +314,7 @@ function deed(id) {
     ${link ? btn(link[0] + ':' + id, link[1], 'primary') : ''}`,
     true,
   )
+  inspect(id,dialog.querySelector('.model-view'))
 }
 function tile(i) {
   const { type, adjacent, line, allowed } = board[i]

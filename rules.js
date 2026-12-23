@@ -3,7 +3,7 @@ export const rules = [
   [
     'So spielt ihr',
     '<p>Spielt zu zweit, zu dritt oder zu viert am selben Gerät. Alle starten mit 12.000 $. Wer am jüngsten ist, beginnt. Danach geht es im Uhrzeigersinn weiter.</p>' +
-    '<p>Würfle, kaufe ein Grundstück und baue dort in einem späteren Zug ein Hotel. Setze einen <b>Eingang</b>, damit dir die anderen für ihre Übernachtungen Geld zahlen. Tippe auf eine Insel, um Preise und Baupläne zu sehen.</p>' +
+    '<p>Würfle, kaufe ein Grundstück und baue dort in einem späteren Zug ein Hotel. Setze einen <b>Eingang</b>, damit dir die anderen für ihre Übernachtungen Geld zahlen. Tippe auf ein Hotel, um Preise und Baupläne zu sehen. Ziehe mit dem Finger oder der Maus, um das 3D-Modell zu drehen.</p>' +
     '<p>Wer als Letztes zahlungsfähig bleibt, gewinnt.</p>'
   ],
   [
@@ -29,7 +29,7 @@ export const rules = [
   [
     'Gelbe Linie und Eingänge',
     '<p>Überquerst du die gelbe Linie, darfst du für jedes eigene Hotel mit mindestens einem Gebäude je einen Eingang kaufen. Auf einem Gratiseingangsfeld darfst du zusätzlich einen einzigen Eingang kostenlos setzen.</p>' +
-    '<p>Wähle ein freies Nachbarfeld des Hotels. Die vier Ecken sind gesperrt. Jedes Feld kann nur zu einem Hotel führen. So kannst du der Konkurrenz einen Platz wegschnappen. Insgesamt gibt es 30 Eingänge.</p>'
+    '<p>Wähle ein freies Nachbarfeld des Hotels. Das Startfeld und die Felder 8, 18 und 26 sind gesperrt. Jedes Feld kann nur zu einem Hotel führen. So kannst du der Konkurrenz einen Platz wegschnappen. Insgesamt gibt es 30 Eingänge.</p>'
   ],
   [
     'Übernachten und bezahlen',

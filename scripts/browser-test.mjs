@@ -38,6 +38,17 @@ try {
   }
   await page.goto('http://localhost:' + server.address().port)
   assert.equal(await page.locator('.resort').count(), 8)
+  assert.equal(await page.locator('.scenery canvas').count(), 1)
+  await page.locator('.resort[data-do="deed:1"]').click()
+  const model = page.locator('.model-view.live canvas')
+  const start = await model.screenshot()
+  const bounds = await model.boundingBox()
+  await page.mouse.move(bounds.x + 22, bounds.y + 70)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 125, bounds.y + 87, { steps: 3 })
+  await page.mouse.up()
+  assert.ok(!start.equals(await model.screenshot()), 'Dragging must rotate the model')
+  await click('close')
   await click('rules')
   await click('close')
   await click('setup')
@@ -130,8 +141,36 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
+    const hidden = await page.evaluate(() => {
+      const targets = [...document.querySelectorAll('.resort, .tile')]
+      return targets
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          return !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        })
+        .map((el) => el.dataset.do)
+    })
+    assert.deepEqual(hidden, [], 'Board targets must stay accessible at ' + width + 'px')
+    if (width === 390) {
+      for (let i = 0; i < 8; i++) {
+        await page.locator('.resort[data-do="deed:' + i + '"]').click()
+        await page.locator('.model-view.live canvas').waitFor()
+        await click('close')
+      }
+    }
   }
   await fullGame(page)
+  // Disabling WebGL still leaves every board action available.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (mode, ...args) {
+      return mode === 'webgl2' ? null : original.call(this, mode, ...args)
+    }
+  })
+  await page.reload()
+  assert.equal(await page.locator('img.flat').count(), 8)
+  await page.click('.resort[data-do="deed:0"]')
+  await page.locator('dialog .hero img').waitFor()
   assert.deepEqual(errors, [])
   console.log('Browser smoke test passed.')
 } finally {

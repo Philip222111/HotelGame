@@ -25,7 +25,12 @@ const { outputFiles } = await build({
   minify: true,
   target: 'es2021',
 })
-const licenses = [nunito + 'LICENSE', lilita + 'LICENSE', 'node_modules/lucide/LICENSE']
+const licenses = [
+  nunito + 'LICENSE',
+  lilita + 'LICENSE',
+  'node_modules/lucide/LICENSE',
+  'node_modules/three/LICENSE',
+]
   .map((path) => read(path, 'utf8'))
   .join('\n')
   .replaceAll('--', '–')

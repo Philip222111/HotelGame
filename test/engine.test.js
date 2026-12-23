@@ -348,6 +348,41 @@ function reservation({ n = 3, cash = 12_000, move = 1 } = {}) {
 }
 
 describe('Übernachtung', () => {
+  test('Ein eigener Eingang löst durch eine spätere Auktion keine Übernachtung aus', () => {
+    const s = game(2)
+    own(s, 6, 0, 1)
+    s.entries[3] = 6
+    s.players[0].cash = 100
+    land(s, 3)
+    perform(s, 'build', { hotel: 6, count: 1 })
+    perform(s, 'auction', { hotel: 6 })
+    const legacy = JSON.parse(JSON.stringify(s))
+    delete legacy.rivalAtLanding
+    for (const state of [s, legacy]) {
+      perform(state, 'bid', { amount: 900 })
+      assert.equal(state.properties[6].owner, 1)
+      assert.equal(state.entries[3], 6)
+      assert.equal(state.phase, 'end')
+      assert.equal(state.players[0].cash, 1000)
+    }
+  })
+
+  test('Beim fremden Eingang bleibt die Übernachtung auch nach einer Bauauktion fällig', () => {
+    const s = game(2)
+    own(s, 6, 1, 1)
+    own(s, 4, 0)
+    s.entries[3] = 6
+    s.players[0].cash = 100
+    land(s, 3)
+    perform(s, 'build', { hotel: 4, count: 1 })
+    perform(s, 'auction', { hotel: 4 })
+    perform(s, 'bid', { amount: 900 })
+    assert.equal(s.phase, 'stay')
+    perform(s, 'stay')
+    assert.equal(s.players[0].cash, 1000 - hotels[6].rates[0])
+    assert.equal(s.phase, 'end')
+  })
+
   test('Erst das Zielfeld, dann die verpflichtende Übernachtung', () => {
     const s = game()
     const field = board.findIndex(f => f.type === 'buy' && f.allowed.length > 1)
@@ -356,6 +391,7 @@ describe('Übernachtung', () => {
     s.entries[field] = a
     land(s, field)
     assert.equal(s.phase, 'buy')
+    delete s.rivalAtLanding // Altspielstand vor Abschluss der Feldaktion
     perform(s, 'buy', { hotel: b })
     assert.equal(s.phase, 'stay')
     reject(s, 'end')
