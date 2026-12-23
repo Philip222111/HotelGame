@@ -1,0 +1,19 @@
+{
+  "name": "resort-rivals",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory dist",
+    "test:browser": "npm run build && node scripts/browser-test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.96.0",
+    "playwright": "^1.66.1"
+  }
+}
